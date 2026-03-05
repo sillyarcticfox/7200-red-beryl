@@ -10,7 +10,7 @@ typedef struct // Instruction
     unsigned short opcode;
     unsigned int operand1;
     unsigned int operand2;
-    unsigned short operand3;
+    unsigned int operand3;
     unsigned int routine;
 } Instruction;
 

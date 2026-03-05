@@ -1,10 +1,28 @@
+/*
+    em720 - Assemble and emulate programs for the 7200 "Red Beryl" CPU
+    Copyright (C) 2026  sillyarcticfox
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
 #include <regex.h>
 
-#include "em72.h"
+#include "em720.h"
 
 #define KEYBOARD_CONNECTED 1
 #define MOUSE_CONNECTED 0
@@ -13,7 +31,12 @@
 #define DISK_CONNECTED 0
 
 int main(int argv, char *argc[])
-{
+{   
+    puts("em720  Copyright (C) 2026  sillyarcticfox\n\
+This program comes with ABSOLUTELY NO WARRANTY.\n\
+This is free software, and you are welcome to redistribute it\n\
+under certain conditions.\n");
+
     unsigned short *memory = calloc(16777216, sizeof(short));
     Register register_file[127];
     #if DISK_CONNECTED

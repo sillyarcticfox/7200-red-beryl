@@ -4,7 +4,7 @@
         {
             "label": "build & run emulator",
             "type": "shell",
-            "command": "gcc src/em72.c src/em72.h -o bin/em720 && ./bin/em720 test.720",
+            "command": "gcc src/em720.c src/em720.h -o bin/em720 && ./bin/em720 test.720",
             "problemMatcher": [],
             "group": {
                 "kind": "build",
