@@ -1,19 +1,4 @@
 lir r0 5
 lir r1 3
-
-.hello:
-lir r2 5
-ret
-
-mov r2 r0
-
-.bye:
-lir r3 7
-ret
-
-elir e0 0x7cffff
-
-.meow:
-emov e0 e2
-emov e1 e3
-ret
+add r2 r0 r1
+hlt

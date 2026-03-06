@@ -37,8 +37,9 @@ This program comes with ABSOLUTELY NO WARRANTY.\n\
 This is free software, and you are welcome to redistribute it\n\
 under certain conditions.\n");
 
-    unsigned short *memory = calloc(16777216, sizeof(short));
+    unsigned short *memory = calloc(16777216, sizeof(unsigned short));
     Register register_file[127];
+    FILE *memdump = fopen("memdump", "w");
     #if DISK_CONNECTED
         VirtualDisk disk = (VirtualDisk){33554432, calloc(33554432, sizeof(short)), 1};
     #endif
@@ -115,7 +116,7 @@ under certain conditions.\n");
     //================================
     assemble(assemblyCode, memory, 0);
 
-    loop(memory, register_file);
+    loop(memory, register_file, memdump);
     //================================
 
     // Quit program
@@ -131,11 +132,38 @@ under certain conditions.\n");
 }
 
 // Main emulation loop
-void loop(unsigned short *memory, Register *registers)
+void loop(unsigned short *memory, Register *registers, FILE *memdump)
 {
+    write_array(memdump, memory, 16777216);
+    fclose(memdump);
+    Instruction *insts = calloc(1048576, sizeof(Instruction));
+    for (int i = 0, j = 6; i < 1048577; i++, j += 7)
+    {
+        insts[i].opcode = memory[j];
+
+        insts[i].operand1 =
+            ((unsigned int)memory[j+1] << 16) |
+            (memory[j+2] & 0xFFFF);
+
+        insts[i].operand2 =
+            ((unsigned int)memory[j+3] << 16) |
+            (memory[j+4] & 0xFFFF);
+
+        insts[i].operand3 =
+            ((unsigned int)memory[j+5] << 16) |
+            (memory[j+6] & 0xFFFF);
+
+        insts[i].routine = 0;
+    }
+
+    for (int i = 0, j = 6; i < 32; i++, j += 7)
+    {
+        printf("%hx %hx %hx %hx\n", insts[i].opcode, insts[i].operand1, insts[i].operand2, insts[i].operand3);
+    }
+
     while (1)
     {
-        
+
     }
 }
 
@@ -229,16 +257,24 @@ void assemble(char *input, unsigned short *memory, unsigned int start_offset)
         split_string_free(tokens, tok_count);
     }
 
-    for (int i = 0, j = 6; i < 1048577; i++, j += 4)
+    for (int i = 0, j = 6; i < 1048577; i++, j += 7)
     {
         if (instructions[i].routine == 0)
         {
-            memory[j] = instructions[i].opcode;
-            memory[j+1] = (instructions[i].operand1 >> 8) & 0xffff;
-            memory[j+2] = instructions[i].operand1 & 0xff; // TODO: make sure you add the high 16-bits of operand 2 to this
-            // god I fucking hate bit manipulation icl
+            memory[j+0] = instructions[i].opcode;
+
+            memory[j+1] = (instructions[i].operand1 >> 16) & 0xFF;
+            memory[j+2] = instructions[i].operand1 & 0xFFFF;
+
+            memory[j+3] = (instructions[i].operand2 >> 16) & 0xFF;
+            memory[j+4] = instructions[i].operand2 & 0xFFFF;
+
+            memory[j+5] = (instructions[i].operand3 >> 16) & 0xFF;
+            memory[j+6] = instructions[i].operand3 & 0xFFFF;
         }
     }
+
+    
 
     free(instructions);
     split_string_free(lines, line_count);
@@ -287,4 +323,13 @@ int parse_int(const char *str, int *out) {
 
     *out = (int)val;
     return 1; // success
+}
+
+void write_array(FILE *f, unsigned short *arr, size_t len) {
+    for (size_t i = 0; i < len; i++) {
+        fprintf(f, "%04hhx", arr[i]);
+        if (i < len - 1) {
+            fprintf(f, " ");
+        }
+    }
 }

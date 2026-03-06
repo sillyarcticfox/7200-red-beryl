@@ -1,3 +1,5 @@
+#include <stdio.h>
+
 typedef struct // Register
 {
     unsigned int bitwidth;
@@ -127,10 +129,12 @@ RegMap registerMap[] = {
     {46, "pc"}
 };
 
-void loop(unsigned short *memory, Register *registers);
+void loop(unsigned short *memory, Register *registers, FILE *memdump);
 void assemble(char *input, unsigned short *memory, unsigned int start_offset);
 char **split_string(const char *str, const char *delim, int *count);
 void split_string_free(char **tokens, int count);
 int parse_int(const char *str, int *out);
+void write_array(FILE *f, unsigned short *arr, size_t len);
+
 int u24(int n) {return (n & 0xFFF);}
 int u5(int n) {return (n & 0x1F);}
